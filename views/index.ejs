@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <% 
+      let siteTitle = "OmniTranscribe AI | Premium Transcription";
+      let siteDesc = "Convert video to subtitles (SRT), extract audio to MP3, and professional audio-to-text conversion. Secure, fast, AI-powered.";
+      if (initialService === "v2a") {
+        siteTitle = "Video to Audio Converter | High Fidelity MP3 Extraction";
+        siteDesc = "Instantly extract high-quality audio from any video files or URLs. Professional MP4 to MP3 conversion.";
+      } else if (initialService === "v2t") {
+        siteTitle = "Video to Text & Subtitles | Automatic SRT Generator";
+        siteDesc = "Generate accurate transcripts and SRT/VTT subtitles from video. AI-powered transcription for professionals.";
+      } else if (initialService === "a2t") {
+        siteTitle = "Audio to Text Converter | Precise Speech to Text";
+        siteDesc = "Reliable conversion of MP3, WAV, and AAC audio into professional text transcripts effortlessly.";
+      }
+    %>
+    <title><%= siteTitle %></title>
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="<%= siteDesc %>" />
+    <meta name="keywords" content="video to subtitles, srt generator, v2t, a2t, audio to text, mp3 extractor, video to audio, transcribe video free, ai transcription" />
+    <meta name="author" content="AudioVideoo" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://audiovideoo.onrender.com/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://audiovideoo.onrender.com/" />
+    <meta property="og:title" content="Video to Transcript | Fast & Private Offline Transcription" />
+    <meta property="og:description" content="Experience state-of-the-art offline transcription using Whisper ONNX. High performance, zero privacy leaks." />
+    <meta property="og:image" content="https://audiovideoo.onrender.com/og-image.png" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://audiovideoo.onrender.com/" />
+    <meta property="twitter:title" content="Video to Transcript | Fast & Private Offline Transcription" />
+    <meta property="twitter:description" content="Experience state-of-the-art offline transcription using Whisper ONNX. High performance, zero privacy leaks." />
+    <meta property="twitter:image" content="https://audiovideoo.onrender.com/og-image.png" />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Video to Transcript",
+      "operatingSystem": "Web",
+      "applicationCategory": "MultimediaApplication",
+      "description": "Convert video files to text transcripts using Whisper ONNX. Fast, private, and offline transcription.",
+      "offers": {
+        "@type": "Offer",
+        "price": "10",
+        "priceCurrency": "INR"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "AudioVideoo"
+      }
+    }
+    </script>
+  </head>
+  <body>
+    <nav class="main-nav">
+      <div class="nav-container">
+        <a href="/" class="nav-logo">OmniTranscribe <span style="color: var(--primary);">AI</span></a>
+        <div class="nav-links">
+          <a href="/video-to-audio" data-service="v2a">Video to Audio</a>
+          <a href="/video-to-text" data-service="v2t">Video to Text</a>
+          <a href="/audio-to-text" data-service="a2t">Audio to Text</a>
+        </div>
+        <div class="nav-actions">
+          <button id="nav-try-btn" class="tab-btn active">Try Free Sample</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <header class="hero">
+        <h1 id="main-heading">OmniTranscribe AI</h1>
+        <p class="subtitle" id="main-subtitle">
+          Advanced **Video-to-Subtitles**, **Audio-to-Text**, and **MP3 Extraction** engine. Secure, lightning-fast, and completely private.
+        </p>
+        <div id="server-status" class="server-status">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Connecting to engine...</span>
+          <button id="buy-coffee-btn" class="coffee-btn small-btn hidden">☕ Unlock for ₹30</button>
+        </div>
+      </header>
+
+      <section class="card upload-card">
+        <div class="input-tabs">
+          <button id="tab-file" class="tab-btn active">Upload File</button>
+          <button id="tab-url" class="tab-btn">Video URL</button>
+        </div>
+
+        <form id="transcribe-form" action="/process" method="POST" enctype="multipart/form-data">
+          <!-- File Input Layer -->
+          <div id="file-input-section" class="input-section">
+            <div class="file-drop-area" id="drop-zone">
+              <span class="drop-icon">📂</span>
+              <p id="file-drop-text"><b>Click to browse</b> or drag and drop your video/audio file here</p>
+              <p class="tiny muted" id="file-instruction">Supports MP4, WAV, MP3, etc. (Max 500 MB)</p>
+              <p class="tiny muted hidden" id="selected-file"></p>
+              <input id="video" name="video" type="file" accept="video/*,audio/*" disabled />
+            </div>
+          </div>
+
+          <!-- URL Input Layer -->
+          <div id="url-input-section" class="input-section hidden">
+            <div class="url-input-wrap">
+              <label for="video-url">Direct Video URL</label>
+              <input id="video-url" name="video-url" type="url" placeholder="https://example.com/video.mp4" disabled />
+              <p class="tiny muted">Supports direct links to .mp4, .webm, etc.</p>
+            </div>
+          </div>
+
+          <!-- Language Selection -->
+          <div class="input-section" style="margin-top: 20px;">
+            <label for="language-select" style="font-size: 0.9rem; color: var(--muted); display: block; margin-bottom: 8px;">Transcription Language</label>
+            <select id="language-select" name="language" style="width: 100%; border: 1px solid var(--border); background: var(--card); color: white; padding: 12px; border-radius: 12px;">
+              <option value="en">English (Default)</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="es">Spanish (Español)</option>
+              <option value="fr">French (Français)</option>
+              <option value="de">German (Deutsch)</option>
+              <option value="auto">Auto-Detect Language</option>
+            </select>
+          </div>
+
+          <!-- Status / Lock Message -->
+          <div id="unlock-msg" class="lock-msg">
+            <span class="icon">🔒</span> Feature Locked. Support with ₹30 to unlock premium processing.
+          </div>
+
+          <button id="submit-btn" class="primary-btn" type="submit" disabled>Start Transcription</button>
+
+          <!-- Progress Visualization -->
+          <div id="progress-wrap" class="progress-wrap hidden" aria-live="polite">
+            <div class="progress-row">
+              <span id="progress-label">Initializing...</span>
+              <div class="progress-meta">
+                <span id="elapsed-wrap" class="elapsed hidden"> <span id="elapsed">0:00</span></span>
+                <span id="progress-percent">0%</span>
+              </div>
+            </div>
+            <div class="progress-bar">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <p id="progress-hint" class="progress-hint muted hidden"></p>
+            <div class="steps" id="steps">
+              <span id="step-upload" class="step">Upload</span>
+              <span id="step-convert" class="step">Process</span>
+              <span id="step-transcribe" class="step">Engine</span>
+              <span id="step-done" class="step">Complete</span>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section id="error-box" class="card error hidden">
+        <h2 style="color: var(--danger); margin-top: 0;">Error</h2>
+        <p id="error-text"></p>
+      </section>
+
+      <section id="result-box" class="card hidden">
+        <div class="result-head">
+          <h2 style="margin: 0; color: #818cf8;">Results & Exports</h2>
+          <div class="export-group" style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <a id="download-audio-link" class="tab-btn" href="#" download>Extract Audio</a>
+            <a id="download-link" class="tab-btn active" href="#" download>Text File</a>
+            <a id="download-srt-link" class="tab-btn" href="#" download style="background: #10b981;">Download .SRT</a>
+            <a id="download-vtt-link" class="tab-btn" href="#" download style="background: #3b82f6;">Download .VTT</a>
+          </div>
+        </div>
+
+        <!-- Audio Player -->
+        <div class="preview-audio-wrap" style="margin: 20px 0; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px;">
+          <p class="tiny muted" style="margin-bottom: 8px;">Audio Preview:</p>
+          <audio id="result-audio" controls style="width: 100%; height: 40px;"></audio>
+        </div>
+
+        <!-- Table View Tabs -->
+        <div class="result-tabs" style="display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+          <button id="view-raw-btn" class="tab-btn active">Raw Text</button>
+          <button id="view-table-btn" class="tab-btn">Subtitle Table</button>
+          <button id="copy-text-btn" class="tab-btn" style="background: rgba(255,255,255,0.05); margin-left: auto;">📋 Copy</button>
+        </div>
+
+        <div id="raw-text-view">
+          <pre id="transcript-content"></pre>
+        </div>
+
+        <div id="table-view" class="hidden">
+          <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+              <thead style="position: sticky; top: 0; background: var(--bg); z-index: 10;">
+                <tr>
+                  <th style="padding: 10px; text-align: left; border-bottom: 2px solid var(--primary);">Time</th>
+                  <th style="padding: 10px; text-align: left; border-bottom: 2px solid var(--primary);">Content</th>
+                </tr>
+              </thead>
+              <tbody id="subtitle-table-body">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advanced Features (SEO) -->
+      <section class="features-grid">
+        <div class="feature-item">
+          <h3>🔒 Privacy First</h3>
+          <p>Processing happens locally or on private server instances. We don't store your personal video data.</p>
+        </div>
+        <div class="feature-item">
+          <h3>⚡ AI Powered</h3>
+          <p>Utilizes Whisper ONNX, the state-of-the-art model for speech-to-text accuracy and speed. Best for transcribing lectures, interviews, and meetings.</p>
+        </div>
+        <div class="feature-item">
+          <h3>🎞️ Video to MP3</h3>
+          <p>Easily extract high-quality audio from any video. Supports MP4 to MP3, WebM to MP3, and more. Premium quality MP3 extraction for social media and content creation.</p>
+        </div>
+        <div class="feature-item">
+          <h3>💰 Affordable</h3>
+          <p>Premium features unlocked for just ₹10. No monthly subscriptions, just pay for what you need for the best audio to text experience.</p>
+        </div>
+      </section>
+
+      <!-- FAQ Section (SEO) -->
+      <section class="card faq-section">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h4>How do I convert video to audio?</h4>
+          <p>Our tool automatically extracts high-quality MP3 audio from any video file or URL. Simply upload your video and click 'Start'. You can download the extracted audio separately.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Can I convert audio files directly to text?</h4>
+          <p>Yes! We support direct audio uploads. Whether it's an MP3, WAV, or AAC file, our speech-to-text converter will generate a precise transcript in seconds.</p>
+        </div>
+        <div class="faq-item">
+          <h4>How can I download the transcript?</h4>
+          <p>Once processed, search results will show a 'Download .txt' button. You can also download the extracted audio file if you need it.</p>
+        </div>
+      </section>
+
+      <section class="card coffee-card">
+        <div class="coffee-text">
+          <h3>Unlock Premium Access ☕</h3>
+          <p>Get all-access to all audio and video services for just ₹30. One-time unlock!</p>
+        </div>
+        <button id="buy-coffee-btn-bottom" class="coffee-btn">☕ Unlock for ₹30</button>
+      </section>
+    </main>
+
+    <footer class="main-footer">
+      <div class="footer-content">
+        <p>&copy; 2024 AudioVideoo. All rights reserved.</p>
+        <div class="footer-links">
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="mailto:support@audiovideoo.onrender.com">Contact Support</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Load Initial Service configuration
+      window.INITIAL_SERVICE = "<%= initialService %>";
+    </script>
+    <script src="/app.js"></script>
+  </body>
+</html>
