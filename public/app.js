@@ -26,6 +26,7 @@ const downloadVttLink = document.getElementById("download-vtt-link");
 const resultAudio = document.getElementById("result-audio");
 const trySampleBtn = document.getElementById("try-sample-btn");
 const languageSelect = document.getElementById("language-select");
+const cleanupBtn = document.getElementById("cleanup-btn");
 
 const viewRawBtn = document.getElementById("view-raw-btn");
 const viewTableBtn = document.getElementById("view-table-btn");
@@ -285,7 +286,43 @@ function populateSubtitleTable(chunks) {
   });
 }
 
-// --- Form Handling ---
+let currentResultFiles = [];
+
+// --- Cleanup functionality ---
+async function performCleanup() {
+  if (currentResultFiles.length === 0) return;
+  try {
+    const response = await fetch("/api/cleanup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ files: currentResultFiles })
+    });
+    if (response.ok) {
+      currentResultFiles = [];
+      resultBox.classList.add("hidden");
+      progressWrap.classList.add("hidden");
+      selectedFile.textContent = "";
+      videoInput.value = "";
+      videoUrlInput.value = "";
+      alert("Files deleted from server. Your privacy is safe.");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  } catch (err) {
+    console.error("Cleanup error:", err);
+  }
+}
+
+if (cleanupBtn) cleanupBtn.onclick = performCleanup;
+
+// Track downloads
+[downloadLink, downloadAudioLink, downloadSrtLink, downloadVttLink].forEach(el => {
+  if (!el) return;
+  el.addEventListener('click', () => {
+    // Show a hint that files can be cleaned up now
+    cleanupBtn.style.boxShadow = "0 0 15px var(--danger)";
+    setTimeout(() => cleanupBtn.style.boxShadow = "none", 2000);
+  });
+});
 
 videoInput.addEventListener("change", () => {
   const file = videoInput.files && videoInput.files[0];
@@ -352,8 +389,17 @@ form.addEventListener("submit", (event) => {
       } else {
         downloadAudioLink.classList.add("hidden");
       }
-      if (data.srtFile) downloadSrtLink.href = `/download/${data.srtFile}`;
-      if (data.vttFile) downloadVttLink.href = `/download/${data.vttFile}`;
+      if (data.srtFile) {
+        downloadSrtLink.href = `/download/${data.srtFile}`;
+        currentResultFiles.push(data.srtFile);
+      }
+      if (data.vttFile) {
+        downloadVttLink.href = `/download/${data.vttFile}`;
+        currentResultFiles.push(data.vttFile);
+      }
+      if (data.transcriptFile) currentResultFiles.push(data.transcriptFile);
+      if (data.audioFile) currentResultFiles.push(data.audioFile);
+      
       if (data.chunks) populateSubtitleTable(data.chunks);
       resultBox.classList.remove("hidden");
     } else {

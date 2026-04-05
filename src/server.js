@@ -387,8 +387,27 @@ app.get("/download/:filename", async (req, res) => {
     await fsp.access(filePath, fs.constants.F_OK);
     res.download(filePath);
   } catch (error) {
-    res.status(404).send("Transcript file not found.");
+    res.status(404).send("File not found.");
   }
+});
+
+app.post("/api/cleanup", async (req, res) => {
+  const { files } = req.body;
+  if (!files || !Array.isArray(files)) {
+    return res.status(400).json({ error: "No files provided for cleanup." });
+  }
+
+  for (const file of files) {
+    const safeName = path.basename(file);
+    const filePath = path.join(outputsDir, safeName);
+    try {
+      await fsp.unlink(filePath);
+    } catch (err) {
+      // Ignore if file already deleted
+    }
+  }
+
+  res.json({ ok: true, message: "Cleanup successful." });
 });
 
 // Ensure all unexpected errors still return JSON for XHR callers.
